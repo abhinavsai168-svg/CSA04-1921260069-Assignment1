@@ -1,0 +1,38 @@
+name: Linux build and assignment checks
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-test-benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tracing tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc libc6-dev strace time
+      - name: Compile C programs
+        run: |
+          gcc -std=c11 -Wall -Wextra -O2 Task05/read_demo.c -o /tmp/read_demo
+          gcc -std=c11 -Wall -Wextra -O2 Task06/copy_syscalls.c -o /tmp/copy_syscalls
+          gcc -std=c11 -Wall -Wextra -O2 Task07/shell_jobs.c -o /tmp/shell_jobs
+          gcc -std=c11 -Wall -Wextra -O2 Task10/process_thread_bench.c -pthread -o /tmp/process_thread_bench
+      - name: Check Task 05 and Task 07
+        run: |
+          printf 'system call demo\n' | /tmp/read_demo | grep -qx 'system call demo'
+          /tmp/shell_jobs | tee /tmp/task07.txt
+          grep -qx '42' /tmp/task07.txt
+          grep -qx 'job 1 exit status 0' /tmp/task07.txt
+          grep -qx 'job 2 exit status 3' /tmp/task07.txt
+      - name: Run Linux measurements
+        run: sh Task10/run_benchmarks.sh
+      - name: Upload raw Linux evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: task10-linux-evidence
+          path: Task10/results/
+          if-no-files-found: warn
