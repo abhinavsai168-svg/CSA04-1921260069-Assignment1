@@ -16,3 +16,7 @@ Risks: RTOS certification and driver support cost; clusters introduce replicatio
 For three hospitals, use site-resilient services, secure APIs, federated identity, agreed data standards, encrypted transport and central monitoring. Keep alarms and immediate workflows local.
 
 Alternative VMs on two large servers can consolidate suitable workloads but create correlated host failure and add CPU/memory/scheduling overhead. A monitor's 10 ms path should not depend on a general-purpose shared VM unless a certified real-time hypervisor and worst-case latency are proven. Virtualise appropriate server workloads only with reservations, HA and independent storage/network redundancy.
+
+
+## Measurement support (CI Linux runner)
+The five-trial Task10 measurements on Ubuntu 26.04.1 showed a median of 0.094615 s for 1,000 sequential fork+wait lifecycles and 0.025443 s for 1,000 sequential pthread create+join lifecycles. This supports the lower creation overhead of threads, but the database shell should still use separate processes for stronger fault isolation. The 64 MiB copy test had a median of 0.21 s for both 64 KiB and 1 MiB buffers; 64 KiB is preferred because it uses less buffer memory for the same measured median. These are CI-runner results, not a performance guarantee for clinical hardware. See Task10/results.md for the full raw comparison and environment.
