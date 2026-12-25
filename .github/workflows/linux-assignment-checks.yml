@@ -20,9 +20,13 @@ jobs:
           gcc -std=c11 -Wall -Wextra -O2 Task06/copy_syscalls.c -o /tmp/copy_syscalls
           gcc -std=c11 -Wall -Wextra -O2 Task07/shell_jobs.c -o /tmp/shell_jobs
           gcc -std=c11 -Wall -Wextra -O2 Task10/process_thread_bench.c -pthread -o /tmp/process_thread_bench
-      - name: Check Task 05 and Task 07
+      - name: Check Task 05 and collect strace evidence
         run: |
-          printf 'system call demo\n' | /tmp/read_demo | grep -qx 'system call demo'
+          mkdir -p Task05/results
+          strace -e trace=read,write -o Task05/results/read-demo-strace.txt /tmp/read_demo < Task05/input.txt > /tmp/task05-output.txt
+          cmp Task05/input.txt /tmp/task05-output.txt
+      - name: Check Task 07
+        run: |
           /tmp/shell_jobs | tee /tmp/task07.txt
           grep -qx '42' /tmp/task07.txt
           grep -qx 'job 1 exit status 0' /tmp/task07.txt
@@ -34,5 +38,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: task10-linux-evidence
-          path: Task10/results/
+          path: |
+            Task05/results/
+            Task10/results/
           if-no-files-found: warn
