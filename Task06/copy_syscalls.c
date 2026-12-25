@@ -14,8 +14,10 @@ int main(int argc,char **argv) {
     unsigned long long calls=0,total=0;int failed=0;
     for(;;){
         ssize_t n;do{n=read(in,buf,cap);}while(n<0&&errno==EINTR);
-        if(n<0){perror("read");failed=1;break;}if(n==0)break;
-        calls++;total+=(unsigned long long)n;ssize_t off=0;
+        if(n<0){perror("read");failed=1;break;}
+        calls++; /* include the final read() that returns EOF */
+        if(n==0)break;
+        total+=(unsigned long long)n;ssize_t off=0;
         while(off<n){ssize_t w;do{w=write(out,buf+off,(size_t)(n-off));}while(w<0&&errno==EINTR);
             if(w<=0){if(w<0)perror("write");failed=1;break;}off+=w;}
         if(failed)break;
