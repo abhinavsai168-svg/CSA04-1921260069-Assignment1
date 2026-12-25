@@ -2,22 +2,37 @@
 
 **Student:** Galla Abhinav Sai | **Register:** 1921260069
 
-This is an evidence-driven task. Benchmark sources and a shell script are included, but measurements must be collected on your Linux environment. No timings are fabricated.
+This task requires measured evidence. The repository now includes a reproducible Linux benchmark script and a GitHub Actions workflow that runs it on an Ubuntu Linux runner. These are CI-runner measurements, not measurements from the student's laptop; keep the environment label when reporting them.
 
-1. Record Linux version: cat /etc/os-release; uname -a; gcc --version.
-2. Compile programs using commands in this repository.
-3. Run copy benchmark under strace -c for 1, 512, 4096, 65536 and 1048576-byte buffers.
-4. Use /usr/bin/time -v for elapsed time and user/system CPU time.
-5. Run process/thread creation benchmark for 1,000 and repeat at least five times; report median.
-6. Save raw output in results/ and complete the table.
+## Experiments
+1. Record distribution, kernel, GCC and CPU information.
+2. Run the copy program under `strace -c` with 1-, 512- and 4096-byte buffers on a 10,000-byte fixture. The program counts its own `read()` calls, including the final EOF read.
+3. Compare elapsed, user and system time for a 64 MiB file using 512-, 4096-, 65536- and 1048576-byte buffers.
+4. Time 1,000 sequential `fork()+waitpid()` lifecycles and 1,000 sequential pthread create+join lifecycles. The thread benchmark requests a 256 KiB stack to make the memory assumption explicit.
+5. Preserve raw output under `Task10/results/`.
+
+## Run locally on Linux
+Install GCC, strace and GNU time, then:
+
+```sh
+sh Task10/run_benchmarks.sh
+```
+
+Or open the repository's **Actions** tab and inspect the latest **Linux build and assignment checks** run. Download the `task10-linux-evidence` artifact for the runner's raw logs.
+
+## Results table
+Fill this table from the raw logs; do not copy guessed values.
 
 | Experiment | Configuration | Actual measurement |
 |---|---|---|
-| Copy | 1-byte buffer | Pending Linux run |
-| Copy | 4 KiB buffer | Pending Linux run |
-| Copy | 64 KiB buffer | Pending Linux run |
-| Copy | 1 MiB buffer | Pending Linux run |
-| Processes | 1,000 fork/wait | Pending Linux run |
-| Threads | 1,000 pthreads | Pending Linux run |
+| Copy read count | 1-byte buffer, 10,000-byte file | Read from `results/read-count-1.txt` |
+| Copy read count | 512-byte buffer | Read from `results/read-count-512.txt` |
+| Copy read count | 4096-byte buffer | Read from `results/read-count-4096.txt` |
+| Copy timing | 512 bytes to 1 MiB | Read from `results/time-*.txt` |
+| Processes | 1,000 fork+wait lifecycles | Read from `results/process-thread.txt` |
+| Threads | 1,000 create+join lifecycles | Read from `results/process-thread.txt` |
 
-Copy work is O(n) bytes and fixed-buffer memory O(b). Creating k processes/threads is O(k). Threads generally share code/data/heap and are often cheaper; processes offer stronger isolation. Actual results depend on kernel, CPU, memory and system load. Run ./run_benchmarks.sh and preserve the terminal output. Explain differences between expected trends and observed results.
+## Evaluation
+For n bytes and fixed buffer b, copying is O(n) time and O(b) user-space buffer memory; read calls grow approximately as ceil(n/b), plus EOF and possible retries. Larger buffers reduce call overhead until I/O, cache and memory effects dominate. Process/thread creation measurements are O(k) for k lifecycles. Threads generally share process memory and are often cheaper; processes have separate address spaces and stronger isolation. Compare the measured values and explain deviations due to kernel, CPU, filesystem cache, scheduler and runner load.
+
+**Important:** The GitHub runner is a separate virtual Linux machine. If the instructor explicitly requires results from your own laptop, rerun the same script on your own Linux/WSL environment and replace the environment metadata and results with your own run.
