@@ -63,12 +63,20 @@ From the repository root on Linux:
 
 ```sh
 gcc -std=c11 -Wall -Wextra -O2 Task06/copy_syscalls.c -o copy_syscalls
-dd if=/dev/zero of=input.bin bs=1M count=64 status=none
+# Small fixture: compare syscall counts, including the 1-byte buffer.
+dd if=/dev/zero of=small.bin bs=10000 count=1 status=none
 for b in 1 512 4096 65536 1048576; do
-  echo "BUFFER=$b"
-  strace -c -e trace=read,write ./copy_syscalls input.bin output.bin "$b"
-  cmp input.bin output.bin
+  echo "SYSCALL BUFFER=$b"
+  strace -c -e trace=read,write ./copy_syscalls small.bin small-out.bin "$b"
+  cmp small.bin small-out.bin
+done
+
+# Large fixture: time practical buffer sizes (the 1-byte case is intentionally excluded).
+dd if=/dev/zero of=input.bin bs=1M count=64 status=none
+for b in 512 4096 65536 1048576; do
+  echo "TIMING BUFFER=$b"
   /usr/bin/time -v ./copy_syscalls input.bin output.bin "$b"
+  cmp input.bin output.bin
 done
 ```
 
