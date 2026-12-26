@@ -76,7 +76,7 @@ Threads share the process address space, code, heap and open-file table, so crea
 
 ### Executed 1,000-command comparison
 
-The additional program `spawn_bench.c` launches `/bin/true` 1,000 times sequentially using (a) `fork()` + `execl()` + `waitpid()` and (b) `posix_spawn()` + `waitpid()`. It performs five trials per method and reports the median. The CI workflow compiles and runs this program; its raw output is preserved in the `task10-linux-evidence` Actions artifact as `Task07/spawn-benchmark.txt`. These measurements are runner-specific and should not be presented as laptop measurements.
+The additional program `spawn_bench.c` launches `/bin/true` 1,000 times sequentially using (a) `fork()` + `execl()` + `waitpid()` and (b) `posix_spawn()` + `waitpid()`. It performs five trials per method and reports the median. The CI workflow compiles and runs this program; measured five-trial results are recorded in [results.md](results.md), and raw output is preserved in the `task10-linux-evidence` Actions artifact as `Task07/spawn-benchmark.txt`. These measurements are runner-specific and should not be presented as laptop measurements.
 
 Compile and run locally on Linux:
 
@@ -89,6 +89,6 @@ gcc -std=c11 -Wall -Wextra -O2 Task07/spawn_bench.c -o spawn_bench
 
 For (k) sequential commands, process/thread creation and waiting work is (O(k)), excluding each command's own runtime. The fork/exec path performs a fork and an exec for each command; `posix_spawn()` performs one spawn request per command and may reduce setup overhead, but exact time is OS- and workload-dependent.
 
-With fork, COW means the parent address space is initially mapped/shared rather than eagerly copied in full; modified pages become private. With threads, code/data/heap are shared, while each thread needs its own stack and thread-control metadata. Thus threads can use less duplicated memory, but do not provide equivalent isolation. The executed benchmark provides a same-runner numeric comparison for 1,000 `/bin/true` command launches; it measures startup plus process exit/wait, not the runtime of substantial clinical applications.
+With fork, COW means the parent address space is initially mapped/shared rather than eagerly copied in full; modified pages become private. With threads, code/data/heap are shared, while each thread needs its own stack and thread-control metadata. Thus threads can use less duplicated memory, but do not provide equivalent isolation. The executed benchmark found a median of 0.576571 s for fork+exec+wait and 0.497341 s for posix_spawn+wait over 1,000 sequential `/bin/true` launches (about 13.7% lower elapsed time for posix_spawn in this runner). It measures startup plus process exit/wait, not the runtime of substantial clinical applications. See [results.md](results.md).
 
 **Evaluation:** use process-based execution (fork/exec or posix_spawn) for independent hospital utilities because robust isolation is more important than the possible creation-time saving of threads.
