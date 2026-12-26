@@ -2,23 +2,45 @@
 
 **Student:** Galla Abhinav Sai | **Register:** 1921260069
 
-**Decision: MODIFY the original design.** Retain separation of real-time monitors, handheld clients, desktops, clustered records and distributed links, but add secure home devices and cloud-connected records.
+<badge>Decision: MODIFY</badge>
+
+Retain separation of real-time monitors, handheld clients, desktops, clustered records and distributed links, but extend the design for home devices and cloud-connected records. The key safety rule remains: a cloud or WAN round trip must never be required for a time-critical local alarm.
 
 ## A. Impact analysis
-Home devices need a compact embedded OS, secure boot, signed updates, device identity, encrypted storage and authenticated communication. Internet latency and availability are outside hospital control. Cloud records require identity federation, API gateways, tenant isolation, audit, encryption/key management, backup/disaster recovery and data governance.
 
-## B. Evaluate original design
-Local hard-real-time alarm logic remains appropriate: urgent decisions must not depend on a cloud round trip. The clustered database concept remains useful, but cloud availability does not replace backups, restore drills, regional failure planning and consistency rules.
+**Operating-system types and services affected**
+- Home monitoring devices need a compact embedded OS with deterministic local acquisition, local thresholds, watchdog supervision, secure boot, signed firmware updates, device identity and protected local storage.
+- The hospital's existing bedside RTOS remains appropriate; the home device's connectivity is less predictable because it uses consumer internet and may lose power or network access.
+- Cloud records require distributed services, API gateways, tenant isolation, identity federation, encryption/key management, audit, backup, disaster recovery and data-governance controls.
+- Tablets and workstations need secure remote-access workflows and clear indicators of stale/offline data.
 
-## C. Adapted plan
-1. Home device: embedded RTOS or validated embedded Linux according to clinical risk; local thresholds, watchdog, signed firmware and unique device identity.
-2. Connectivity: mutual TLS, replay protection, retry/backoff, local buffering during outages and trustworthy timestamps.
-3. Cloud ingestion: API gateway, device registry, message queue, validation, rate limits and anomaly monitoring.
-4. Records: managed database/distributed platform with tenant isolation, encryption, audit, versioning and defined consistency/availability objectives.
-5. Hospital: local cache and contingency workflows; bedside alarms remain local.
-6. Operations: key rotation, vulnerability management, incident response, backup/restore drills and service monitoring.
+**Protection mechanisms affected**
+Unique device certificates/keys, mutual TLS, least-privilege API scopes, replay protection, secure time handling, encryption at rest, key rotation, audit and remote revocation become essential. Firmware and cloud services need a vulnerability/patch process and incident response.
 
-## D. Evidence-based defence
-This preserves deterministic local safety and uses cloud scale for cross-site access. Trade-offs include WAN dependency, attack surface, data residency and vendor lock-in. Local buffering/fallback protects against outages; strong device identity, encryption and least-privilege APIs reduce exposure. Validate latency, offline recovery, fail-over, security and alarm behaviour before deployment.
+## B. Evaluation of the original design
 
-**Final judgement: MODIFY.** Keep real-time local alarms and add secure embedded home devices plus resilient cloud records. A cloud round trip must never be a prerequisite for a time-critical alarm.
+The original design supports local hospital alarms, internal clinical users, a clustered database and partner-hospital links. It does not by itself fully address unmanaged home networks, device provisioning at scale, intermittent connectivity, cloud tenancy, internet-facing APIs or cross-region recovery.
+
+A home device can continue local threshold detection during a WAN outage, but remote clinicians may not receive readings until reconnection. Cloud-hosted records can improve cross-site access, but introduce WAN dependency, provider outages, data residency and vendor lock-in. Cloud availability alone is not a substitute for independent backups and tested restoration.
+
+## C. Adapted design
+
+1. **Home device:** use a suitable embedded RTOS or validated embedded Linux, selected according to clinical risk and hardware. Run local monitoring/alarm logic, watchdog and bounded local event storage.
+2. **Identity and provisioning:** issue a unique device identity during trusted enrollment; store keys in protected hardware where available; revoke lost/compromised devices.
+3. **Secure connectivity:** use mutual TLS, authenticated messages, replay protection and rate limits. Apply retry/backoff and buffer readings locally during network outages.
+4. **Cloud ingestion:** route readings through an API gateway and device registry into a validated message queue. Check schema, identity, timestamp, duplicate/replay status and rate before accepting data.
+5. **Cloud records:** use a managed/distributed database with tenant isolation, encryption, role-based access, audit, versioning, defined consistency/availability objectives and independent backup.
+6. **Hospital operations:** keep local caches and downtime workflows. Mark delayed readings with their measurement time and arrival time; do not present stale data as current.
+7. **Operations and recovery:** rotate keys, patch devices/services, monitor anomalies, test restore/fail-over and define incident-response ownership.
+
+## D. Evidence-based defence and trade-offs
+
+The Task 01 design prioritized a bounded local alarm response; Task 08 explains why interrupt handling and protected kernel scheduling are necessary; Task 09 places immediate monitor readings locally and keeps alarms independent of network storage. Task 10's CI measurements show that benchmark choices such as buffering affect throughput, but those measurements are not a substitute for clinical worst-case latency tests.
+
+**Retain:** local RTOS alarm logic, role-based access and secure hospital workflows.  
+**Modify:** add secure home-device enrollment, offline buffering, cloud ingestion, tenant isolation, federated identity and disaster recovery.  
+**Reject:** any design where a cloud response is needed before a bedside or home device can issue its local safety alarm.
+
+The trade-off is greater engineering and security complexity in exchange for remote access and multi-hospital scalability. Before clinical deployment, test local alarm behaviour, offline buffering, reconnection and duplicate handling, WAN failure, cloud-region failure, access revocation, key rotation, data consistency and recovery against documented service objectives.
+
+**Final judgement: MODIFY.** Preserve local safety-critical behaviour and add a securely managed distributed/cloud layer for remote monitoring and shared records.
