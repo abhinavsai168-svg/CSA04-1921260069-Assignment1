@@ -26,8 +26,14 @@ Or open the repository's **Actions** tab and inspect the latest **Linux build an
 
 See [results.md](results.md) for the measured system-call counts, five-trial copy timings, process/thread timings, environment details and evaluation. The results include a separate user CPU-time and system CPU-time table from `/usr/bin/time`; its rounding limits are explained. The raw per-trial files are retained in the `task10-linux-evidence` Actions artifact.
 
-## Evaluation
+## Evaluation and alternative memory comparison
 
-For n bytes and fixed buffer b, copying is O(n) time and O(b) user-space buffer memory; read calls grow approximately as ceil(n/b), plus EOF and possible retries. Larger buffers reduce call overhead until I/O, cache and memory effects dominate. Process/thread creation measurements are O(k) for k lifecycles. Threads generally share process memory and are often cheaper; processes have separate address spaces and stronger isolation. Compare measured values and explain deviations due to kernel, CPU, filesystem cache, scheduler and runner load.
+For n bytes and fixed buffer b, copying is O(n) time and O(b) user-space buffer memory; read calls grow approximately as ceil(n/b), plus EOF and possible retries. Larger buffers reduce call overhead until I/O, cache and memory effects dominate. Process/thread creation measurements are O(k) for k lifecycles.
 
-**Important:** The GitHub runner is a separate virtual Linux machine. If the instructor explicitly requires results from your own laptop, rerun the same script on your own Linux/WSL environment and replace the environment metadata and results with your own run.
+The five-trial benchmark found median times of 0.094615 s for 1,000 sequential process create/wait lifecycles and 0.025443 s for 1,000 sequential thread create/join lifecycles. Threads were about 3.7 times faster in this test, but the test does not measure simultaneous execution or the cost of running full commands.
+
+**Memory trade-off:** fork initially uses copy-on-write mappings, so the child does not immediately duplicate every physical page of the parent's address space. Pages become private when written; each process also needs kernel process metadata and its own execution state. The benchmark's pthread configuration requests a 256 KiB stack per thread. For 1,000 threads, that is 256 MiB of stack address-space reservation in total, plus thread metadata; it is not necessarily 256 MiB of resident physical RAM because stack pages are committed/touched as needed. Threads share code, heap and global data. A process generally has stronger address-space isolation but can incur additional page-table and private-page costs. The benchmark did not measure peak RSS, so these are design/memory-model estimates, not measured RAM figures.
+
+**Decision:** threads are cheaper for tightly related tasks that safely share memory; separate processes remain preferable for independent hospital commands where fault containment and security isolation matter.
+
+**Important:** The GitHub runner is a separate virtual Linux machine. If the instructor explicitly requires results from your own laptop, rerun the same script on your own Linux/WSL environment and label the machine's actual OS, kernel, compiler and CPU.
