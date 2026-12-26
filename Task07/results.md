@@ -1,6 +1,6 @@
 # Task 07 – 1,000-command startup benchmark
 
-**Evidence source:** GitHub Actions run #48, successful Linux build and assignment checks.  
+**Evidence source:** GitHub Actions run #50, successful Linux build and assignment checks; raw file `Task07/spawn-benchmark.txt` is included in artifact `task10-linux-evidence`.  
 **Environment:** Ubuntu 26.04.1 LTS, Linux x86-64 GitHub-hosted virtual runner.  
 **Method:** launch `/bin/true` 1,000 times sequentially, wait for each child, repeat five trials per method, and report the median elapsed time.
 
@@ -8,10 +8,10 @@
 
 | Method | Trial 1 | Trial 2 | Trial 3 | Trial 4 | Trial 5 | Median |
 |---|---:|---:|---:|---:|---:|---:|
-| fork + exec + wait | 0.584865 s | 0.590883 s | 0.574978 s | 0.576571 s | 0.573300 s | **0.576571 s** |
-| posix_spawn + wait | 0.502584 s | 0.497341 s | 0.493215 s | 0.494689 s | 0.501900 s | **0.497341 s** |
+| fork + exec + wait | 0.466039 s | 0.468320 s | 0.464028 s | 0.468102 s | 0.463901 s | **0.466039 s** |
+| posix_spawn + wait | 0.384761 s | 0.389013 s | 0.389187 s | 0.391084 s | 0.386127 s | **0.389013 s** |
 
-In this run, `posix_spawn()` was approximately 13.7% faster than the fork/exec path for 1,000 sequential trivial commands. Both methods create a separate process, so they retain process-level address-space isolation. This result is specific to the runner, command (`/bin/true`), kernel and workload; it is not a universal performance guarantee.
+In this run, `posix_spawn()` was approximately 16.5% faster than the fork/exec path for 1,000 sequential trivial commands. Both methods create a separate process, so they retain process-level address-space isolation. This result is specific to the runner, command (`/bin/true`), kernel and workload; it is not a universal performance guarantee.
 
 ## Evaluation
 
