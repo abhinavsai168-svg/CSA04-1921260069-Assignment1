@@ -42,5 +42,6 @@ jobs:
           name: task10-linux-evidence
           path: |
             Task05/results/
+            Task07/spawn-benchmark.txt
             Task10/results/
           if-no-files-found: warn
