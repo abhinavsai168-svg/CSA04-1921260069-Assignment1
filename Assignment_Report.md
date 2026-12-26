@@ -96,7 +96,7 @@ Evidence: [Task06 README](Task06/README.md), [measured results](Task06/results.m
 
 The completed shell-style C program uses fork(), execlp() and waitpid(), checks child exit status and uses _exit() after exec failure. It explains zombie/orphan processes, the shell's parent/child flow and why stdout must be flushed before fork. The requested duplicate-buffer experiment is explained: without the second fflush and with exit() instead of _exit(), both parent and child flush the inherited buffered line.
 
-A second program launches 1,000 sequential /bin/true commands using fork+exec+wait and posix_spawn+wait, with five trials each. The CI-runner medians were 0.576571 s and 0.497341 s respectively; posix_spawn was about 13.7% faster in this run. Both methods preserve process isolation. Threads share code/data/heap and can be cheaper, but weaken fault isolation; fork uses copy-on-write rather than eagerly copying all pages. See Task07/results.md.
+A second program launches 1,000 sequential /bin/true commands using fork+exec+wait and posix_spawn+wait, with five trials each. In successful Actions run #50, the CI-runner medians were 0.466039 s and 0.389013 s respectively; posix_spawn was about 16.5% faster in this run. Both methods preserve process isolation. Full trials are in Task07/results.md. Threads share code/data/heap and can be cheaper, but weaken fault isolation; fork uses copy-on-write rather than eagerly copying all pages. See Task07/results.md.
 
 Evidence: [Task07 README](Task07/README.md), [source](Task07/shell_jobs.c), [terminal screenshot](Task07/Task07.png).
 
