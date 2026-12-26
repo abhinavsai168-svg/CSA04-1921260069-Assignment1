@@ -2,7 +2,7 @@
 
 **Student:** Galla Abhinav Sai | **Register:** 1921260069
 
-<badge>Decision: MODIFY</badge>
+**Decision: MODIFY.**
 
 Retain separation of real-time monitors, handheld clients, desktops, clustered records and distributed links, but extend the design for home devices and cloud-connected records. The key safety rule remains: a cloud or WAN round trip must never be required for a time-critical local alarm.
 
