@@ -28,3 +28,19 @@ Using one general-purpose operating system across all hospital environments may 
 - **Partner hospitals:** Distributed services are better suited to secure communication and data exchange between locations.
 
 **Conclusion:** A single general-purpose OS offers administrative simplicity, but a specialised OS for each environment provides better performance, security and reliability according to its workload and safety requirements.
+
+
+### Memory and Administration Analysis of the Alternative
+
+| Environment | Memory impact if a general-purpose OS is used |
+|---|---|
+| Bedside monitors | A full OS, background services and extra drivers use more RAM and storage than a minimal embedded RTOS. This leaves fewer resources for the monitoring application and may increase scheduling variability. |
+| Nurses' tablets | Desktop-style services and features require more memory and storage than a reduced mobile OS, and can also increase battery use. |
+| Doctors' workstations | A general-purpose desktop OS has a larger memory footprint, but the available resources normally support its user interface and clinical applications. |
+| Patient database | A general-purpose server OS needs memory for its kernel, services, database workload, caching and monitoring tools. Sufficient RAM must be planned for the workload and fail-over design. |
+| MRI server | A general-purpose OS needs memory for the kernel and services in addition to the large buffers and working data used for image processing. |
+| Partner-hospital link | General-purpose networking and security services consume memory on each participating system; centralised, secure services can reduce duplicated administration, but still need capacity for encryption and communication workloads. |
+
+A single OS family can reduce training, software packaging and update-management effort. However, it does not remove the need to configure different security policies, drivers, capacity limits and availability settings for each environment. A specialised design requires administrators to understand and maintain more than one OS type, but it avoids carrying unnecessary services on small devices and allows each system to be configured for its workload. Therefore, the single-OS approach may simplify administration, while the specialised approach better meets the hospital's safety, resource and performance requirements.
+
+**Worst-case response-time evaluation:** A general-purpose scheduler may delay a monitor task for an unpredictable period under contention, so it cannot by itself prove the 10 ms deadline. A properly configured and validated hard real-time system is designed to provide a bounded worst-case response. The complete sensor-to-alarm path must still be tested under worst-case load; choosing an RTOS alone does not automatically prove the deadline.
