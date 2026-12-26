@@ -19,6 +19,7 @@ jobs:
           gcc -std=c11 -Wall -Wextra -O2 Task05/read_demo.c -o /tmp/read_demo
           gcc -std=c11 -Wall -Wextra -O2 Task06/copy_syscalls.c -o /tmp/copy_syscalls
           gcc -std=c11 -Wall -Wextra -O2 Task07/shell_jobs.c -o /tmp/shell_jobs
+          gcc -std=c11 -Wall -Wextra -O2 Task07/spawn_bench.c -o /tmp/spawn_bench
           gcc -std=c11 -Wall -Wextra -O2 Task10/process_thread_bench.c -pthread -o /tmp/process_thread_bench
       - name: Check Task 05 and collect strace evidence
         run: |
@@ -31,6 +32,7 @@ jobs:
           grep -qx '42' /tmp/task07.txt
           grep -qx 'job 1 exit status 0' /tmp/task07.txt
           grep -qx 'job 2 exit status 3' /tmp/task07.txt
+          /tmp/spawn_bench | tee Task07/spawn-benchmark.txt
       - name: Run Linux measurements
         run: sh Task10/run_benchmarks.sh
       - name: Upload raw Linux evidence
