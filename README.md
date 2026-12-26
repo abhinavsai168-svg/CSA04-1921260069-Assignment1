@@ -22,7 +22,7 @@
 | Task11 | Final recommended hospital OS plan |
 | Task12 | Remote monitoring and cloud-records design challenge |
 
-Each task has its own README with analysis and evaluation. C source files and executable test/benchmark scripts are included for Tasks 05, 06, 07 and 10.
+Each task has its own README with analysis and evaluation. C source files and executable test/benchmark scripts are included for Tasks 05, 06, 07 and 10. Task 07 includes a five-trial 1,000-command fork/exec versus posix_spawn benchmark; see [Task07 results](Task07/results.md).
 
 ## Consolidated assignment report
 
@@ -39,6 +39,7 @@ Linux environment with GCC; Task 10 also uses POSIX threads, `strace` and GNU `t
 gcc -std=c11 -Wall -Wextra -Werror Task05/read_demo.c -o read_demo
 gcc -std=c11 -Wall -Wextra -O2 Task06/copy_syscalls.c -o copy_syscalls
 gcc -std=c11 -Wall -Wextra -O2 Task07/shell_jobs.c -o shell_jobs
+gcc -std=c11 -Wall -Wextra -O2 Task07/spawn_bench.c -o spawn_bench
 gcc -std=c11 -Wall -Wextra -O2 -pthread Task10/process_thread_bench.c -o process_thread_bench
 ```
 
@@ -47,6 +48,7 @@ Run examples:
 ```sh
 ./read_demo < Task05/input.txt
 ./shell_jobs
+./spawn_bench
 sh Task10/run_benchmarks.sh
 ```
 
