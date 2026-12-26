@@ -63,15 +63,15 @@ For a summary of system-call counts, use `strace -c ./read_demo < Task05/input.t
 
 If the program used `fopen()`, `fread()` and `fwrite()`, the C library could buffer data in user space and combine many small application requests into fewer kernel calls.
 
-For a file of \\(n\\) bytes and a user-space buffer of \\(b\\) bytes, the approximate number of data-transfer calls is:
+For a file of **n bytes** and a user-space buffer of **b bytes**, the approximate number of data-transfer calls is:
 
-[
-N_{calls} \approx \left\lceil \frac{n}{b} \right\rceil
-]
+```text
+N_calls ≈ ceil(n / b)
+```
 
-With a typical 4096-byte buffer this is approximately (lceil n/4096\rceil), plus calls for opening/closing, flushing, retries and other library/runtime work. Direct system calls with a buffer of (b) bytes also require approximately (lceil n/b\rceil) data-transfer calls; a one-byte-at-a-time design can require (O(n)) calls.
+With a typical 4096-byte buffer this is approximately `ceil(n / 4096)`, plus calls for opening/closing, flushing, retries and other library/runtime work. Direct system calls with a buffer of b bytes also require approximately `ceil(n / b)` data-transfer calls; a one-byte-at-a-time design can require `O(n)` calls.
 
-The library needs approximately \\(b\\) bytes of additional user-space buffer per buffered stream, so its extra space is \\(O(b)\\) per stream (or \\(O(kb)\\) for \\(k\\) streams with equal buffers). Buffered stdio is convenient for bulk file I/O; direct descriptor calls offer more explicit control over low-level I/O behaviour.
+The library needs approximately b bytes of additional user-space buffer per buffered stream, so its extra space is `O(b)` per stream (or `O(kb)` for k streams with equal buffers). Buffered stdio is convenient for bulk file I/O; direct descriptor calls offer more explicit control over low-level I/O behaviour.
 
 ## 6. Evaluation
 
