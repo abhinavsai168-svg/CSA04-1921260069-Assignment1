@@ -1,6 +1,6 @@
 # Task 10 – Measured Linux Results (GitHub Actions runner)
 
-**Evidence source:** Successful GitHub Actions run #11, commit `a178950`.  
+**Evidence source:** Successful GitHub Actions run #20, commit `c829bb9`; artifact `task10-linux-evidence` (available until 26 March 2027).  
 **Important:** These are real measurements from the workflow's Ubuntu Linux virtual runner, not from the student's laptop. They are valid Linux execution evidence, but must be labelled as CI-runner measurements.
 
 ## Environment
@@ -51,7 +51,19 @@ Five trials, seconds:
 On this runner, sequential thread lifecycles took about 27% of the time of sequential process lifecycles (roughly 3.7 times faster). Threads share an address space and resources, while processes have separate virtual address spaces and stronger isolation. The test measures sequential create+join lifecycles, not 1,000 simultaneously running tasks.
 
 ## User-mode and kernel-mode time
-The raw `/usr/bin/time` records for the 64 MiB test show that system time dominates the 512-byte case (median system time around 0.19–0.20 s in the recorded trials), while larger buffers reduce system time to about 0.02–0.07 s. User time rounds to 0.00–0.01 s at the command's two-decimal display precision. The timing values are affected by shared-runner scheduling and filesystem cache.
+
+GNU `/usr/bin/time` reports:
+- **User time:** CPU time spent executing the program's instructions in user mode.
+- **System time:** CPU time spent executing kernel code on behalf of the process, including system-call work.
+
+The recorded output prints these values to two decimal places. The following table makes the observed ranges explicit without implying more precision than the logs provide.
+
+| Buffer size | User CPU time (observed range) | System CPU time (observed range) |
+|---:|---:|---:|
+| 512 B | 0.00–0.01 s | 0.19–0.20 s |
+| 4 KiB, 64 KiB and 1 MiB | 0.00–0.01 s | 0.02–0.07 s |
+
+The grouped system-time range for buffers above 512 B is reported across the larger-buffer trials; the available rounded summary does not support a reliable separate median for each size. The raw per-trial `time-*-trial-*.txt` files in the `task10-linux-evidence` Actions artifact contain the individual measurements. System time is much higher for the smallest buffer because the program makes many more read/write system calls. User time is close to the display's rounding floor. Shared-runner scheduling and filesystem cache affect these short measurements.
 
 ## Evaluation
 The results support the expectation that small buffers increase system-call overhead. Larger buffers reduce call count and kernel time, but gains level off: 64 KiB and 1 MiB have the same median elapsed time here. Threads are cheaper to create in this sequential lifecycle test, but separate processes remain preferable when command isolation and fault containment matter. These measurements are supporting evidence, not a real-time guarantee.
