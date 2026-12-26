@@ -24,7 +24,7 @@ Or open the repository's **Actions** tab and inspect the latest **Linux build an
 
 ## Results
 
-See [results.md](results.md) for the measured system-call counts, five-trial copy timings, process/thread timings, environment details and evaluation. The raw trial files are retained in the Actions artifact.
+See [results.md](results.md) for the measured system-call counts, five-trial copy timings, process/thread timings, environment details and evaluation. The results include a separate user CPU-time and system CPU-time table from `/usr/bin/time`; its rounding limits are explained. The raw per-trial files are retained in the `task10-linux-evidence` Actions artifact.
 
 ## Evaluation
 
