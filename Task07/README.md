@@ -74,10 +74,21 @@ The two-step design separates process creation from program replacement. Between
 
 Threads share the process address space, code, heap and open-file table, so creating a worker thread can be cheaper than creating a process. But running unrelated commands as threads weakens isolation: a crash or memory bug in one command can corrupt the shell or another command's data. Processes are preferred for database-server commands that require fault and privilege separation.
 
+### Executed 1,000-command comparison
+
+The additional program `spawn_bench.c` launches `/bin/true` 1,000 times sequentially using (a) `fork()` + `execl()` + `waitpid()` and (b) `posix_spawn()` + `waitpid()`. It performs five trials per method and reports the median. The CI workflow compiles and runs this program; its raw output is preserved in the `task10-linux-evidence` Actions artifact as `Task07/spawn-benchmark.txt`. These measurements are runner-specific and should not be presented as laptop measurements.
+
+Compile and run locally on Linux:
+
+```sh
+gcc -std=c11 -Wall -Wextra -O2 Task07/spawn_bench.c -o spawn_bench
+./spawn_bench
+```
+
 ### Complexity and 1,000-command comparison
 
 For (k) sequential commands, process/thread creation and waiting work is (O(k)), excluding each command's own runtime. The fork/exec path performs a fork and an exec for each command; `posix_spawn()` performs one spawn request per command and may reduce setup overhead, but exact time is OS- and workload-dependent.
 
-With fork, COW means the parent address space is initially mapped/shared rather than eagerly copied in full; modified pages become private. With threads, code/data/heap are shared, while each thread needs its own stack and thread-control metadata. Thus threads can use less duplicated memory, but do not provide equivalent isolation. No fabricated 1,000-command timing is claimed here; use a same-machine repeated benchmark if a numeric comparison is required.
+With fork, COW means the parent address space is initially mapped/shared rather than eagerly copied in full; modified pages become private. With threads, code/data/heap are shared, while each thread needs its own stack and thread-control metadata. Thus threads can use less duplicated memory, but do not provide equivalent isolation. The executed benchmark provides a same-runner numeric comparison for 1,000 `/bin/true` command launches; it measures startup plus process exit/wait, not the runtime of substantial clinical applications.
 
 **Evaluation:** use process-based execution (fork/exec or posix_spawn) for independent hospital utilities because robust isolation is more important than the possible creation-time saving of threads.
